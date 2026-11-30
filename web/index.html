@@ -210,9 +210,11 @@ function action(label,callback,primary=false,index=null){const b=element('button
 function finishText(){clearInterval(timer);$('screen').textContent=fullText;$('skip').hidden=true}
 $('skip').onclick=finishText;
 function page(meta,title,body=''){
+ const isNavigation = $('title').textContent.length > 0;
  clearInterval(timer);$('meta').textContent=meta;$('title').textContent=title;$('actions').replaceChildren();$('report').hidden=true;$('screen').hidden=!body;fullText=body;$('screen').textContent='';$('skip').hidden=true;
  if(body&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let pos=0;$('skip').hidden=false;timer=setInterval(()=>{pos+=8;$('screen').textContent=body.slice(0,pos);if(pos>=body.length)finishText()},16)}else finishText();
- $('title').focus({preventScroll:true});window.scrollTo(0,0);
+ if (isNavigation) $('title').focus({preventScroll:true});
+ window.scrollTo(0,0);
 }
 function dossier(){const items=[...current.initial,...history.map((v,i)=>current.scenes[i].options[v].entry)];$('log').replaceChildren(...items.map(x=>element('li',x)))}
 function intro(c){current=c;history=[];showRules(c);$('file').hidden=false;$('file').open=false;dossier();page('EXPEDIENTE '+current.id+' / APERTURA',c.title,c.intro);action('Comenzar investigación →',scene,true);action('Elegir otro caso',catalog)}
