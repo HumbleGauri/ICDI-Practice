@@ -12,199 +12,49 @@ article a{color:#205a43} .case-row{display:flex;align-items:center;justify-conte
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const rules={
- hip:["Ley 27.148, art. 9 inc. d · Objetividad del MPF de la Nación","El MPF de la Nación debe ejercer el poder penal de forma racional y ponderada. En esta escena, contrastar explicaciones alternativas es la aplicación del principio a los indicios disponibles.","https://www.argentina.gob.ar/normativa/nacional/ley-27148-248194/actualizacion"],
- data:['Ley 25.326, art. 4 inc. 1','Al incorporar datos personales al registro, delimitar la recolección según su pertinencia y la finalidad perseguida.','https://www.argentina.gob.ar/normativa/nacional/norma-64790/actualizacion'],
- cust:["Resolución MS 232/2023, anexo, §§ 2.7 y 2.12 y cap. VI","El protocolo prevé la verificación de integridad mediante hash y la trazabilidad de quienes custodian los elementos. En la partida, el resguardo y la documentación permiten determinar qué pieza se recibió y cómo llegó al examen.","https://www.fiscales.gob.ar/wp-content/uploads/2023/04/MINSEG-MPFN-Protocolo-evidencia-digital-2.pdf"],
- coop:['Convenio de Budapest, art. 29, aps. 1 y 2 (Ley 27.411)','Entre Estados parte, la autoridad puede solicitar la conservación urgente de datos almacenados para una posterior solicitud de asistencia. Debe identificar los datos, su relación con el hecho, la necesidad de conservarlos y la intención de pedir acceso o entrega.','https://rm.coe.int/1680aeb72a'],
- video:["Resolución MS 232/2023, anexo, §§ 5.24 y 5.31","Identificar el sistema de video y su almacenamiento. Para el volcado en caliente ordenado por la autoridad judicial interviene personal especialista, con soporte preparado, embalaje y planilla de custodia.","https://www.fiscales.gob.ar/wp-content/uploads/2023/04/MINSEG-MPFN-Protocolo-evidencia-digital-2.pdf"],
- cierre:["Ley 27.148, art. 9 inc. d · Objetividad del MPF de la Nación","Al valorar las piezas para la fiscalía, graduar la conclusión según su respaldo. La ley establece el principio de objetividad. La valoración de cada alternativa corresponde a los hechos de la simulación.","https://www.argentina.gob.ar/normativa/nacional/ley-27148-248194/actualizacion"]
-};
-const opt=(label,entry,grade,why)=>({label,entry,grade,why});
-const good='Acierto',mixed='Acierto parcial',bad='Falla';
-const pilot={
- title:'La factura que cambió de cuenta',
- intro:'Lunes, 09:10. Una imprenta denuncia que pagó una factura después de recibir por correo un nuevo CBU. El proveedor reconoce la factura, pero desconoce el cambio de cuenta. La empleada de pagos trae una captura y el comprobante bancario.\n\nCuatro días después del pago, el proveedor reclamó la factura impaga. En esta adaptación asistís al Ministerio Público Fiscal de la Nación, con apoyo técnico de la Policía Federal Argentina. Tenés que reconstruir la instrucción de pago y preparar un informe para la fiscalía.',
- initial:['Recepción de la denuncia. La empleada aporta una captura y un comprobante de transferencia.'],
- scenes:[
- {title:'Dos versiones del mismo pago',rule:'hip',text:'La captura muestra el nombre habitual del proveedor. La dirección completa quedó fuera de cuadro. El comprobante identifica la cuenta de destino. ¿Qué asentás como primera línea de trabajo?',options:[
- opt('Verificar primero el recorrido del dinero y dejar el origen del correo para otro momento.','Se propuso verificar el destino bancario. El origen del mensaje quedó pendiente.',mixed,'El destino es verificable, pero quedó sin formular una diligencia para contrastar las explicaciones sobre el correo.'),
- opt('Contrastar una posible suplantación con un posible uso de la casilla genuina. Pedir el mensaje y una referencia independiente del proveedor.','Se abrieron dos hipótesis y se pidió un elemento para contrastarlas.',good,'El nombre visible admitía ambas explicaciones. La comparación propuesta permitiría distinguirlas sin anticipar una autoría.'),
- opt('Asentar que alguien ingresó a la casilla del proveedor y orientar el pedido hacia sus accesos.','El informe inicial consignó un ingreso a la casilla del proveedor.',bad,'La captura mostraba un nombre visible. Convertir ese dato en un ingreso comprobado dejó sin examinar la hipótesis de suplantación.')]},
- {title:'Una casilla ofrecida en préstamo',rule:'data',text:'La empleada ofrece exportar toda su casilla laboral. También la usa para asuntos familiares. Puede entregar los mensajes de la factura por separado. ¿Qué incorporás al registro?',options:[
- opt('Los mensajes de esa factura y sus adjuntos pertinentes, con constancia de procedencia.','Se recibieron los mensajes vinculados al pago, identificados por la aportante.',good,'Delimitar la entrega por operación permitió investigar el pago y mantuvo fuera del registro las conversaciones ajenas.'),
- opt('La exportación completa, bajo acceso restringido, para seleccionar los mensajes después.','Se incorporó la casilla completa con acceso restringido.',bad,'Restringir lectores reduce la exposición posterior, pero el registro ya incluyó datos familiares sin relación acreditada con la denuncia.'),
- opt('Todos los mensajes del día de pago y una constancia de entrega.','Se incorporaron los correos de esa fecha, incluidos intercambios familiares.',mixed,'La fecha redujo el volumen, pero el filtro temporal todavía incluyó conversaciones ajenas que podían separarse por asunto.')]},
- {title:'El archivo que quedará en custodia',rule:'cust',text:'En el material recibido está el mensaje cuestionado. Antes de devolver el soporte de entrega, decidís qué pieza quedará resguardada para el examen posterior.',options:[
- opt('Archivar una captura legible con fecha y firma de recepción.','Quedó una captura fechada y firmada. El soporte entregado fue devuelto.',mixed,'La constancia identifica la recepción de la imagen, pero se perdió la posibilidad de examinar las cabeceras desde la pieza conservada.'),
- opt('Guardar el mensaje completo en una carpeta compartida del equipo sin abrir un registro de movimientos.','Quedó una copia con cabeceras en una carpeta compartida, sin registro de movimientos.',mixed,'Se conservaron los campos técnicos. La falta de huella y de historial de acceso dificulta responder si la copia cambió desde la entrega.'),
- opt('Resguardar una copia con cabeceras, registrar sus dos valores de hash, procedencia, recepción y cada transferencia.','Se resguardó el mensaje completo con huella de recepción y registro de custodia.',good,'La pieza permite examinar las cabeceras y contrastar su integridad desde la recepción. La huella por sí sola no identifica al remitente.')]},
- {title:'Un registro a punto de vencer',rule:'coop',text:h=>(h[2]===0?'La captura no contiene el identificador técnico del mensaje.':'La copia conservada contiene el identificador técnico del mensaje.')+' La empresa identifica por contrato al prestador de su correo entrante. Los registros están en otro Estado parte del Convenio y rotan esta noche. Conocés la casilla receptora y la franja horaria. La fiscalía prevé pedir la entrega por asistencia internacional. ¿Qué proponés?',options:[
- opt('Esperar a tener listo el pedido de entrega y tramitar todo mañana.','Al día siguiente, el prestador informó que los registros habían rotado.',bad,'En este caso se perdió la fuente durante la espera. El artículo 29 ofrecía una vía de conservación urgente antes del trámite de entrega.'),
- opt('Elevar hoy a la autoridad competente el hecho, la urgencia, los datos disponibles y el alcance para pedir conservación al otro Estado y luego tramitar la entrega.','El otro Estado confirmó la conservación del tramo solicitado. La entrega quedó pendiente.',good,'El pedido delimitado vinculó los registros con el pago y distinguió la conservación urgente del acceso posterior a su contenido.'),
- opt('Elevar un pedido urgente de conservación que mencione al prestador y al hecho, dejando casilla y horario para una ampliación.','Se pidió precisar la cuenta y el período. Al cierre seguía pendiente la confirmación.',mixed,'La urgencia fue advertida, pero faltaron identificadores disponibles para individualizar los datos solicitados.')]},
- {title:'El informe llega a la fiscalía',rule:'cierre',text:h=>finding(h)+' '+cooperation(h)+' El banco confirma la transferencia al CBU indicado. Ninguna pieza identifica a la persona que escribió el mensaje. ¿Qué conclusión firmás?',options:[
- opt('Consignar el pago, describir el alcance de la pieza conservada y el estado del pedido internacional. Mantener abierta la autoría.','El informe distinguió el pago, el alcance del correo y la autoría pendiente.',good,'Cada afirmación quedó limitada al respaldo disponible y la cuestión de autoría quedó expuesta para nuevas diligencias.'),
- opt('Identificar al titular de la cuenta de destino como autor de la instrucción por correo.','El informe atribuyó la instrucción a la persona titular del CBU.',bad,'El comprobante vincula una cuenta con el pago. No aporta por sí mismo un vínculo entre su titular y la escritura del mensaje.'),
- opt('Informar solo la transferencia y reservar todo el análisis del mensaje para una ampliación.','El informe comunicó el movimiento bancario y difirió el análisis del correo.',mixed,'La conclusión sobre el pago tiene respaldo, pero la fiscalía quedó sin una explicación del alcance actual de la evidencia digital.')]},
- ]};
-function finding(h){return ['La imagen conservada permite leer la instrucción de pago, pero no comparar la dirección completa con la oficial.','En la copia de la carpeta compartida figura una dirección distinta de la oficial, confirmada por el proveedor. Falta el historial de custodia.','En el mensaje resguardado figura una dirección distinta de la oficial, confirmada por el proveedor. La huella coincide con la registrada al recibirlo.'][h[2]]}
-function cooperation(h){return ['Los registros del prestador ya rotaron.','Los registros están conservados y su entrega sigue pendiente.','Al cierre todavía se espera confirmación de conservación.'][h[3]]}
-const camera={
-  "id": "02",
-  "title": "El video que se borra a medianoche",
-  "intro": "A las 23:20, la encargada de una cafetería entrega un recorte de ocho segundos. Denuncia que un visitante discutió con el dueño junto al mostrador y lo lesionó. El grabador empezará a sobrescribir el tramo a medianoche. En el local había clientes. Asistís al MPF de la Nación con apoyo técnico de la Policía Federal Argentina.",
-  "initial": [
-    "Denuncia de la encargada y recorte de ocho segundos de la cámara del mostrador."
-  ],
-  "scenes": [
-    {
-      "title": "Antes de que cierre el local",
-      "rule": "video",
-      "text": "La autoridad judicial ordenó un volcado en caliente del ingreso y del mostrador entre las 20:00 y las 20:30. El técnico está disponible. ¿Cómo organizás la intervención?",
-      "options": [
-        {
-          "label": "Entregar el recorte del encargado y dejar que el sistema complete su ciclo nocturno.",
-          "entry": "Solo quedó el recorte del encargado.",
-          "grade": "Falla",
-          "why": "La entrega conservó una vista parcial, pero quedó sin ejecutar la extracción ordenada antes de la sobrescritura."
-        },
-        {
-          "label": "Identificar el grabador y las cámaras y coordinar el volcado ordenado con el especialista y el soporte preparado.",
-          "entry": "El especialista extrajo las dos vistas autorizadas antes del cierre.",
-          "grade": "Acierto",
-          "why": "La intervención sobre el sistema identificado permitió preservar el intervalo ordenado con asistencia técnica."
-        },
-        {
-          "label": "Pedir al especialista solo la vista del mostrador para terminar antes del cierre.",
-          "entry": "Se extrajo el tramo del mostrador. La vista del ingreso rotó a medianoche.",
-          "grade": "Acierto parcial",
-          "why": "El mostrador quedó disponible. Omitir una cámara incluida en la orden impidió examinar el ingreso."
-        }
-      ]
-    },
-    {
-      "title": "Los minutos que entran al expediente",
-      "rule": "data",
-      "text": "La gerenta ofrece además la jornada completa de una cámara del comedor. Allí aparecen clientes identificables, pero nadie ubicó el hecho en ese sector. ¿Qué incorporás?",
-      "options": [
-        {
-          "label": "Incorporar toda la jornada a un archivo reservado.",
-          "entry": "Se añadió al registro una jornada completa del comedor.",
-          "grade": "Falla",
-          "why": "El acceso restringido no explica la pertinencia de identificar a todos los clientes del día."
-        },
-        {
-          "label": "Incorporar solo media hora del comedor por coincidir con el horario.",
-          "entry": "Se incorporó la franja horaria del comedor.",
-          "grade": "Acierto parcial",
-          "why": "El recorte temporal redujo la exposición. Faltó justificar la relación de esa cámara con el hecho."
-        },
-        {
-          "label": "Registrar el ofrecimiento y su ubicación sin incorporar las imágenes del comedor.",
-          "entry": "El ofrecimiento quedó asentado y las imágenes del comedor quedaron en el local.",
-          "grade": "Acierto",
-          "why": "La cámara estaba fuera del sector investigado. Documentar su existencia deja abierta una solicitud fundada si aparecen nuevos indicios."
-        }
-      ]
-    },
-    {
-      "title": "Del comercio al laboratorio",
-      "rule": "cust",
-      "text": "El material disponible debe pasar a otra persona para su examen. ¿Qué preparás para la entrega?",
-      "options": [
-        {
-          "label": "Identificar archivos, fuente y soporte, registrar los hashes y documentar quién entrega y recibe, fechas y destino.",
-          "entry": "La transferencia quedó individualizada y se registraron los valores de integridad.",
-          "grade": "Acierto",
-          "why": "El registro permite reconstruir el cambio de custodia y cotejar los archivos con los recibidos."
-        },
-        {
-          "label": "Calcular los hashes y trasladar el soporte por el circuito habitual sin identificar al receptor.",
-          "entry": "Quedaron valores de integridad y un traslado sin receptor identificado.",
-          "grade": "Acierto parcial",
-          "why": "El cotejo técnico sigue siendo posible, pero queda una discontinuidad en la documentación del traslado."
-        },
-        {
-          "label": "Reutilizar el nombre del expediente como única constancia del traspaso.",
-          "entry": "La carpeta llegó identificada únicamente con el nombre del caso.",
-          "grade": "Falla",
-          "why": "El rótulo no individualiza las piezas, su integridad ni las personas responsables de la transferencia."
-        }
-      ]
-    },
-    {
-      "title": "Dos relojes para un mismo hecho",
-      "rule": "hip",
-      "text": "El recorte muestra las 20:12. El ticket que el encargado dice haber emitido durante la discusión marca las 20:19. ¿Cómo investigás esa diferencia?",
-      "options": [
-        {
-          "label": "Registrar que el incidente ocurrió a las 20:12, según la imagen, y cerrar la cuestión horaria.",
-          "entry": "El acta tomó la marca de cámara como hora civil del hecho.",
-          "grade": "Falla",
-          "why": "La diferencia conocida quedó sin examinar. El reloj visible solo respalda lo que mostraba el grabador."
-        },
-        {
-          "label": "Consignar ambas marcas y proponer contrastar los relojes con una referencia y con hechos identificables en las fuentes.",
-          "entry": "Se conservaron ambas marcas y se propuso una comprobación independiente.",
-          "grade": "Acierto",
-          "why": "La comparación permite contrastar un desfase y la posibilidad de que el ticket corresponda a otro instante."
-        },
-        {
-          "label": "Dejar constancia de ambas horas y diferir toda comprobación.",
-          "entry": "Ambas marcas quedaron asentadas, con la diferencia pendiente.",
-          "grade": "Acierto parcial",
-          "why": "Se transparentó la discrepancia, aunque quedó sin proponer una diligencia para resolverla."
-        }
-      ]
-    },
-    {
-      "title": "Qué permite afirmar la imagen",
-      "rule": "cierre",
-      "text": "",
-      "options": [
-        {
-          "label": "Afirmar que el visitante es la persona mencionada por un testigo, por llevar una campera parecida.",
-          "entry": "El informe atribuyó identidad por la ropa.",
-          "grade": "Falla",
-          "why": "Una prenda compartida por muchas personas no individualiza al visitante. El testimonio requería contraste."
-        },
-        {
-          "label": "Informar solo que hubo una denuncia y omitir la observación del video hasta conocer la identidad.",
-          "entry": "La reseña omitió lo que sí mostraba la pieza disponible.",
-          "grade": "Acierto parcial",
-          "why": "Se evitó una identificación prematura, pero quedó fuera una observación pertinente para valorar el testimonio."
-        },
-        {
-          "label": "Describir la secuencia visible, indicar sus límites e individualizar qué queda por corroborar.",
-          "entry": "La fiscalía recibió una descripción de lo observable y las preguntas abiertas.",
-          "grade": "Acierto",
-          "why": "La conclusión conserva la distinción entre registro visual, testimonio e identificación individual."
-        }
-      ]
-    }
-  ],
-  "headlines": [
-    "La atribución por la campera dejó abierta una objeción",
-    "Un informe dejó fuera el contenido de la filmación",
-    "La secuencia quedó descripta y la identidad sigue abierta"
-  ],
-  "source": [
-    "Ministerio Público Fiscal de la Nación · Investigación en Monserrat",
-    "En el antecedente publicado, las cámaras de un local gastronómico registraron la agresión a su dueño. Un hombre investigado se presentó posteriormente ante la policía. La publicación da cuenta de una indagatoria.",
-    "La adaptación cambia el comercio y los intervinientes. El recorte, las dos cámaras, la sobrescritura, la orden, los horarios y los finales son elementos de la simulación.",
-    "https://www.fiscales.gob.ar/fiscalias/se-entrego-e-indagaron-a-un-hombre-acusado-de-intentar-asesinar-a-su-exjefe-en-monserrat/"
-  ]
-};
-function videoFinding(h){return ['El recorte muestra a dos personas junto al mostrador; empieza con la discusión en curso.','La vista del ingreso permite seguir la llegada; la del mostrador muestra la discusión posterior.','La cámara del mostrador muestra la discusión, pero quedó fuera de cuadro la llegada.'][h[0]]}
-camera.scenes[4].text=h=>videoFinding(h)+' Ninguna toma disponible permite distinguir los rasgos de la cara. Un testigo menciona a una persona que usa una campera parecida. ¿Qué firmás?';
-camera.lead=h=>'Tras la denuncia en una cafetería, el alcance de la reconstrucción dependió de las imágenes que se conservaron antes de medianoche. '+videoFinding(h);
-pilot.id='01';
-pilot.source=["INTERPOL · Singapur y Timor-Leste, julio de 2024","Una empresa de Singapur transfirió USD 42,3 millones tras recibir un pedido de cambio de cuenta desde una dirección muy parecida a la del proveedor. Cuatro días después, el proveedor reclamó el pago. INTERPOL documentó la intervención internacional sobre los fondos.","La adaptación traslada el hecho a una imprenta argentina y conserva el reclamo a los cuatro días. Las decisiones sobre la casilla, las cabeceras, la conservación internacional de registros y el informe son situaciones didácticas.","https://www.interpol.int/es/Noticias-y-acontecimientos/Noticias/2024/La-policia-recupera-mas-de-40-millones-de-dolares-procedentes-de-una-estafa-internacional-por-correo-electronico"];
-pilot.headlines=['Un pago confirmado y una autoría abierta','El informe señala al titular del CBU sin vincularlo con el correo','La transferencia llegó al informe y el correo quedó para después'];
-pilot.lead=h=>'Una factura auténtica y un cambio de cuenta desconocido por el proveedor pusieron bajo examen el pago de una imprenta. '+finding(h)+' '+cooperation(h);
-const cases=[pilot,camera];
+const catalogUrl = 'https://hetuklansfhaamqhpejb.supabase.co/rest/v1/icdi_expedientes';
+const publicKey = 'sb_publishable__OS1F_iIvpOvC8CaedRFKA_5JbeGmtR';
+
+async function fetchCases(parameters){
+ const url = new URL(catalogUrl);
+ url.search = new URLSearchParams(parameters);
+ const response = await fetch(url, {headers:{apikey:publicKey}, cache:'no-store', signal:AbortSignal.timeout(15000)});
+ if(!response.ok) throw new Error('Error al consultar expedientes: '+response.status);
+ return response.json();
+}
+
+function narrative(value, history){
+ while(typeof value !== 'string') value = value.opciones[history[value.escena]];
+ return value;
+}
+
+async function openCase(id){
+ page('ARCHIVO / CONSULTA','Abriendo expediente…');
+ try {
+  const [row] = await fetchCases({id:'eq.'+id, publicado:'eq.true',
+   select:'*,icdi_escenas(*,icdi_normas(*),icdi_opciones(*))'});
+  if(!row){
+   page('ARCHIVO / CONSULTA','Expediente fuera de catálogo');
+   action('Volver a expedientes',catalog,true);
+   return;
+  }
+  const ordered = rows => rows.sort((a,b)=>a.posicion-b.posicion);
+  const scenes = ordered(row.icdi_escenas).map(s=>({
+   title:s.titulo, rule:s.icdi_normas, text:h=>narrative(s.texto,h),
+   options:ordered(s.icdi_opciones).map(o=>({label:o.decision,entry:o.asiento,grade:o.valoracion,why:o.justificacion}))
+  }));
+  if(!scenes.length || scenes.some(s=>!s.rule || !s.options.length)) throw new Error('Expediente incompleto');
+  intro({id:row.id,title:row.titulo,intro:row.apertura,initial:row.actuaciones_iniciales,
+   scenes,sceneCount:scenes.length,headlines:row.titulares,lead:h=>narrative(row.entrada_cronica,h),
+   source:[row.fuente,row.antecedente,row.adaptacion,row.url_fuente]});
+ } catch {
+  page('ARCHIVO / CONSULTA','No se pudo abrir el expediente');
+  action('Reintentar',()=>openCase(id),true);
+  action('Volver a expedientes',catalog);
+ }
+}
 let current,history=[],timer,fullText='';
+let catalogOpened=false;
 const element=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el};
 function action(label,callback,primary=false,index=null){const b=element('button',label);if(primary)b.className='primary';if(index!==null)b.prepend(element('strong',String(index+1).padStart(2,'0')));b.onclick=callback;$('actions').append(b)}
 function finishText(){clearInterval(timer);$('screen').textContent=fullText;$('skip').hidden=true}
@@ -213,7 +63,7 @@ function page(meta,title,body=''){
  const isNavigation = $('title').textContent.length > 0;
  clearInterval(timer);$('meta').textContent=meta;$('title').textContent=title;$('actions').replaceChildren();$('report').hidden=true;$('screen').hidden=!body;fullText=body;$('screen').textContent='';$('skip').hidden=true;
  if(body&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let pos=0;$('skip').hidden=false;timer=setInterval(()=>{pos+=8;$('screen').textContent=body.slice(0,pos);if(pos>=body.length)finishText()},16)}else finishText();
- if (isNavigation) $('title').focus({preventScroll:true});
+ if (isNavigation && (title!=='Expedientes' || catalogOpened)) $('title').focus({preventScroll:true});
  window.scrollTo(0,0);
 }
 function dossier(){const items=[...current.initial,...history.map((v,i)=>current.scenes[i].options[v].entry)];$('log').replaceChildren(...items.map(x=>element('li',x)))}
@@ -233,7 +83,7 @@ function readResult(c){
  for(const read of [()=>readCookie(key),()=>localStorage.getItem(key)]){
   try {records.push(JSON.parse(read()));} catch {}
  }
- const max=c.scenes.length*2;
+ const max=c.sceneCount*2;
  return records.filter(r=>r && Number.isSafeInteger(r.time) &&
   Number.isInteger(r.last) && Number.isInteger(r.best) &&
   r.last>=0 && r.best>=r.last && r.best<=max)
@@ -257,21 +107,40 @@ function saveResult(c,score){
  return 'El navegador solo pudo conservar el resultado durante esta sesión.';
 }
 
-function catalog(){
+async function catalog(){
+ $('file').hidden=true;
+ $('legal').hidden=true;
+ page('ARCHIVO / CONSULTA','Cargando expedientes…');
+ const cases=[];
+ try {
+  for(let offset=0;;){
+   const rows=await fetchCases({select:'id,titulo,icdi_escenas(count)',publicado:'eq.true',order:'id.asc',limit:100,offset});
+   if(!rows.length)break;
+   cases.push(...rows.map(r=>({id:r.id,title:r.titulo,sceneCount:r.icdi_escenas[0].count})));
+   offset+=rows.length;
+   if(rows.length<100)break;
+  }
+ } catch {
+  page('ARCHIVO / CONSULTA','No se pudo cargar el catálogo');
+  action('Reintentar',catalog,true);
+  return;
+ }
+ if(!cases.length){page('ARCHIVO / CASOS DISPONIBLES','Expedientes','Todavía no hay expedientes publicados.');return;}
  page('ARCHIVO / CASOS DISPONIBLES','Expedientes','Seleccioná un expediente para comenzar o volver a jugar.');
  $('file').hidden=true;
  $('legal').hidden=true;
+ catalogOpened=true;
  for(const c of cases){
   const result=readResult(c);
   const row=element('button','');
   row.className='case-row';
   row.append(element('b',c.id+' · '+c.title));
-  const max=c.scenes.length*2;
+  const max=c.sceneCount*2;
   const status=element('small',result?'Último '+result.last+'/'+max+' · Mejor '+result.best+'/'+max:'Pendiente');
   status.className='case-result';
   if(result)status.append(element('span','Rehacer expediente →'));
   row.append(status);
-  row.onclick=()=>intro(c);
+  row.onclick=()=>openCase(c.id);
   $('actions').append(row);
  }
 }
@@ -279,7 +148,7 @@ function scene(){const i=history.length,s=current.scenes[i];page('EXPEDIENTE '+c
 function report(){
  page('EXPEDIENTE '+current.id+' / EDICIÓN DE CIERRE','Crónica del caso');const a=$('report');a.hidden=false;a.replaceChildren();
  a.append(element('small','CRÓNICA JUDICIAL / SIMULACIÓN'),element('h2',current.headlines[history.at(-1)]),element('p',current.lead(history)),element('hr'));
- current.scenes.forEach((s,i)=>{const o=s.options[history[i]];a.append(element('h3',s.title),element('p',o.entry+' '+o.why),element('small',o.grade+' · '+rules[s.rule][0]))});
+ current.scenes.forEach((s,i)=>{const o=s.options[history[i]];a.append(element('h3',s.title),element('p',o.entry+' '+o.why),element('small',o.grade+' · '+s.rule.referencia))});
  const score=current.scenes.reduce((sum,s,i)=>sum+points[s.options[history[i]].grade],0);
  const storageNotice=saveResult(current,score);
  a.append(element('hr'),element('h3','Puntaje de esta partida · '+score+'/'+(2*current.scenes.length)),element('p','Cada acierto suma 2 puntos y cada acierto parcial suma 1. Las fallas suman 0.'));
@@ -288,8 +157,8 @@ function report(){
  a.append(element('hr'),element('h3','El antecedente real'),element('p',fact),element('p',adapt),sourceLink(credit,url));
  action('Volver a jugar',()=>intro(current),true);action('Ver expedientes',catalog)
 }
-function sourceLink(name,url){const link=element('a',name);link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link}
+function sourceLink(name,url){const link=element('a',name);if(/^https:\/\//i.test(url))link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link}
 function showRules(c){$('legal').hidden=false;$('legal').open=false;$('rules').replaceChildren(element('p','Ámbito de la simulación: MPF de la Nación y asistencia técnica de la Policía Federal Argentina. La Res. 232/2023 dispone su implementación en cuatro fuerzas federales e invita a las jurisdicciones locales a adherir (arts. 2 y 3).'));
-for(const key of new Set(c.scenes.map(s=>s.rule))){const [name,description,url]=rules[key];const p=element('p','');p.append(element('b',name),document.createElement('br'),document.createTextNode(description+' '));if(url){const a=element('a','Texto oficial ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('rules').append(p)}}
+for(const {referencia:name,fundamento:description,url} of new Map(c.scenes.map(s=>[s.rule.clave,s.rule])).values()){const p=element('p','');p.append(element('b',name),document.createElement('br'),document.createTextNode(description+' '));if(/^https:\/\//i.test(url)){const a=element('a','Texto oficial ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('rules').append(p)}}
 catalog();
 </script></html>
