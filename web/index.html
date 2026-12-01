@@ -3,9 +3,9 @@
 <title>ICDI · Expedientes de investigación</title>
 <style>
 :root{color-scheme:dark;--ink:#e3efe9;--dim:#abc0b6;--edge:#345045;--mint:#a1f6c4}
-*{box-sizing:border-box}body{margin:0;background:#0c1512;color:var(--ink);font:16px/1.6 Consolas,"Courier New",monospace}header,main,footer{max-width:960px;margin:auto;padding:20px clamp(18px,5vw,60px)}header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--edge)}header b{background:var(--mint);color:#12291c;padding:2px 9px}header small{color:var(--dim)}main{padding-top:clamp(28px,6vw,70px)}.meta,summary,footer{font-size:.84rem;color:var(--mint)}h1{font:600 clamp(2rem,5vw,3.6rem)/1.07 system-ui;letter-spacing:-.045em;max-width:750px;margin:15px 0 28px}h2{font:600 1.35rem system-ui}#screen{border-left:2px solid var(--edge);padding-left:20px;max-width:78ch;white-space:pre-line}button,summary,a{cursor:pointer}button{color:var(--ink);background:#14251e;border:1px solid var(--edge);padding:12px 16px;font:inherit;text-align:left;border-radius:4px}button:hover,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}#actions{display:grid;gap:10px;margin:22px 0 30px}button strong{color:var(--mint);margin-right:.8em}.primary{background:var(--mint);color:#12291c;justify-self:start;font-weight:bold}#skip{font-size:.8rem;padding:6px 10px}details{border-top:1px solid var(--edge);padding:13px 0}summary{padding:4px 0}a{color:var(--mint)}footer{border-top:1px solid var(--edge);color:var(--dim);margin-top:35px}article{background:#f4f0e6;color:#242a26;padding:clamp(18px,5vw,48px);font:1.12rem/1.63 Georgia,serif}article h2{font: bold clamp(1.9rem,4vw,3rem)/1.07 Georgia;margin:.55em 0}article h3{font:600 1rem system-ui;margin-bottom:0}article p{margin-top:.5em}article small{font: .8rem/1.5 Consolas,monospace;color:#3f554a;display:block}article hr{border:0;border-top:1px solid #abb8ab}li{margin:.55em 0}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#0c1512;color:var(--ink);font:16px/1.6 Consolas,"Courier New",monospace}header,main,footer{max-width:960px;margin:auto;padding:20px clamp(18px,5vw,60px)}header{padding:0;border-bottom:1px solid var(--edge)}#home{display:flex;align-items:center;gap:14px;padding:20px clamp(18px,5vw,60px);color:inherit;text-decoration:none}header b{background:var(--mint);color:#12291c;padding:2px 9px}header small{color:var(--dim)}main{padding-top:clamp(28px,6vw,70px)}.meta,summary,footer{font-size:.84rem;color:var(--mint)}h1{font:600 clamp(2rem,5vw,3.6rem)/1.07 system-ui;letter-spacing:-.045em;max-width:750px;margin:15px 0 28px}h2{font:600 1.35rem system-ui}#screen{border-left:2px solid var(--edge);padding-left:20px;max-width:78ch;white-space:pre-line}button,summary,a{cursor:pointer}button{color:var(--ink);background:#14251e;border:1px solid var(--edge);padding:12px 16px;font:inherit;text-align:left;border-radius:4px}button:hover,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}#actions{display:grid;gap:10px;margin:22px 0 30px}button strong{color:var(--mint);margin-right:.8em}.primary{background:var(--mint);color:#12291c;justify-self:start;font-weight:bold}#skip{font-size:.8rem;padding:6px 10px}details{border-top:1px solid var(--edge);padding:13px 0}summary{padding:4px 0}a{color:var(--mint)}footer{border-top:1px solid var(--edge);color:var(--dim);margin-top:35px}article{background:#f4f0e6;color:#242a26;padding:clamp(18px,5vw,48px);font:1.12rem/1.63 Georgia,serif}article h2{font: bold clamp(1.9rem,4vw,3rem)/1.07 Georgia;margin:.55em 0}article h3{font:600 1rem system-ui;margin-bottom:0}article p{margin-top:.5em}article small{font: .8rem/1.5 Consolas,monospace;color:#3f554a;display:block}article hr{border:0;border-top:1px solid #abb8ab}li{margin:.55em 0}[hidden]{display:none!important}
 article a{color:#205a43} .case-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%}.case-result{text-align:right;font-size:.84rem;color:var(--mint);flex-shrink:0}.case-result span{display:block;color:var(--dim)}@media(max-width:520px){.case-row{flex-wrap:wrap}.case-result{text-align:left}} </style>
-<header><b>ICDI</b><small>Terminal de investigación</small></header>
+<header><a id="home" href="" aria-label="ICDI · Terminal de investigación · Volver al inicio"><b>ICDI</b><small>Terminal de investigación</small></a></header>
 <main><div id="meta" class="meta"></div><h1 id="title" tabindex="-1"></h1><p id="screen"></p><button id="skip" hidden>Mostrar escena completa</button><article id="report" hidden></article><div id="actions"></div>
 <details id="file"><summary>Consultar expediente</summary><ol id="log"></ol></details>
 <details id="legal"><summary>Consultar normativa del expediente</summary><div id="rules"></div></details></main><footer>Simulación educativa · Argentina · Expediente ficticio</footer>
@@ -55,6 +55,13 @@ async function openCase(id){
 }
 let current,history=[],timer,fullText='';
 let catalogOpened=false;
+let investigationStarted=false;
+$('home').addEventListener('click', event=>{
+ if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+ if(investigationStarted && !window.confirm('Si volvés al inicio, vas a perder el avance de este expediente. ¿Querés volver al inicio?')){
+  event.preventDefault();
+ }
+});
 const element=(tag,content)=>{const el=document.createElement(tag);el.textContent=content;return el};
 function action(label,callback,primary=false,index=null){const b=element('button',label);if(primary)b.className='primary';if(index!==null)b.prepend(element('strong',String(index+1).padStart(2,'0')));b.onclick=callback;$('actions').append(b)}
 function finishText(){clearInterval(timer);$('screen').textContent=fullText;$('skip').hidden=true}
@@ -144,8 +151,9 @@ async function catalog(){
   $('actions').append(row);
  }
 }
-function scene(){const i=history.length,s=current.scenes[i];page('EXPEDIENTE '+current.id+' / DECISIÓN '+(i+1)+' DE '+current.scenes.length,s.title,typeof s.text==='function'?s.text(history):s.text);s.options.forEach((o,j)=>action(o.label,()=>{history.push(j);dossier();if(history.length===current.scenes.length)report();else scene()},false,j))}
+function scene(){investigationStarted=true;const i=history.length,s=current.scenes[i];page('EXPEDIENTE '+current.id+' / DECISIÓN '+(i+1)+' DE '+current.scenes.length,s.title,typeof s.text==='function'?s.text(history):s.text);s.options.forEach((o,j)=>action(o.label,()=>{history.push(j);dossier();if(history.length===current.scenes.length)report();else scene()},false,j))}
 function report(){
+ investigationStarted=false;
  page('EXPEDIENTE '+current.id+' / EDICIÓN DE CIERRE','Crónica del caso');const a=$('report');a.hidden=false;a.replaceChildren();
  a.append(element('small','CRÓNICA JUDICIAL / SIMULACIÓN'),element('h2',current.headlines[history.at(-1)]),element('p',current.lead(history)),element('hr'));
  current.scenes.forEach((s,i)=>{const o=s.options[history[i]];a.append(element('h3',s.title),element('p',o.entry+' '+o.why),element('small',o.grade+' · '+s.rule.referencia))});
