@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wikuLehd+O9TsZqtz9b/3/EPyMr6Mgsu+JFfV+UrNAc='; style-src 'sha256-vzSw7MBXIwvQuskPRZNa22JyhEQyVW12Vlm2GLTiahA='; connect-src https://hetuklansfhaamqhpejb.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>ICDI · Expedientes de investigación</title>
 <style>
 :root{color-scheme:dark;--ink:#e3efe9;--dim:#abc0b6;--edge:#345045;--mint:#a1f6c4}
@@ -13,14 +15,22 @@ article a{color:#205a43} .case-row{display:flex;align-items:center;justify-conte
 'use strict';
 const $=id=>document.getElementById(id);
 const catalogUrl = 'https://hetuklansfhaamqhpejb.supabase.co/rest/v1/icdi_expedientes';
+const sourceHosts = new Set(['rm.coe.int','www.argentina.gob.ar','www.fiscales.gob.ar','www.interpol.int']);
+const recentReads = new Map();
 const publicKey = 'sb_publishable__OS1F_iIvpOvC8CaedRFKA_5JbeGmtR';
 
 async function fetchCases(parameters){
  const url = new URL(catalogUrl);
  url.search = new URLSearchParams(parameters);
- const response = await fetch(url, {headers:{apikey:publicKey}, cache:'no-store', signal:AbortSignal.timeout(15000)});
+ const cached = recentReads.get(url.href);
+ if(cached && cached.until > Date.now()) return cached.data;
+ const response = await fetch(url, {headers:{apikey:publicKey}, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', cache:'no-store', signal:AbortSignal.timeout(15000)});
  if(!response.ok) throw new Error('Error al consultar expedientes: '+response.status);
- return response.json();
+ const data = await response.json();
+ if(!Array.isArray(data)) throw new Error('Respuesta inesperada');
+ if(recentReads.size >= 32) recentReads.delete(recentReads.keys().next().value);
+ recentReads.set(url.href,{data,until:Date.now()+30000});
+ return data;
 }
 
 function narrative(value, history){
@@ -32,7 +42,7 @@ async function openCase(id){
  page('ARCHIVO / CONSULTA','Abriendo expediente…');
  try {
   const [row] = await fetchCases({id:'eq.'+id, publicado:'eq.true',
-   select:'*,icdi_escenas(*,icdi_normas(*),icdi_opciones(*))'});
+   select:'id,titulo,apertura,actuaciones_iniciales,titulares,entrada_cronica,fuente,antecedente,adaptacion,url_fuente,icdi_escenas(posicion,titulo,texto,icdi_normas(clave,referencia,fundamento,url),icdi_opciones(posicion,decision,asiento,valoracion,justificacion))'});
   if(!row){
    page('ARCHIVO / CONSULTA','Expediente fuera de catálogo');
    action('Volver a expedientes',catalog,true);
@@ -104,7 +114,7 @@ function saveResult(c,score){
  sessionResults.set(key,record);
  const value=JSON.stringify(record);
  try {
-  document.cookie=key+'='+encodeURIComponent(value)+'; Max-Age=31536000; SameSite=Lax';
+  document.cookie=key+'='+encodeURIComponent(value)+'; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
   if(readCookie(key)===value)return '';
  } catch {}
  try {
@@ -165,8 +175,17 @@ function report(){
  a.append(element('hr'),element('h3','El antecedente real'),element('p',fact),element('p',adapt),sourceLink(credit,url));
  action('Volver a jugar',()=>intro(current),true);action('Ver expedientes',catalog)
 }
-function sourceLink(name,url){const link=element('a',name);if(/^https:\/\//i.test(url))link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link}
+function sourceLink(name,value){
+ let url;
+ try {url = new URL(value);} catch {return element('span',name);}
+ if(url.protocol !== 'https:' || !sourceHosts.has(url.hostname) || url.username || url.password || url.port) return element('span',name);
+ const link=element('a',name);
+ link.href=url.href;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ return link;
+}
 function showRules(c){$('legal').hidden=false;$('legal').open=false;$('rules').replaceChildren(element('p','Ámbito de la simulación: MPF de la Nación y asistencia técnica de la Policía Federal Argentina. La Res. 232/2023 dispone su implementación en cuatro fuerzas federales e invita a las jurisdicciones locales a adherir (arts. 2 y 3).'));
-for(const {referencia:name,fundamento:description,url} of new Map(c.scenes.map(s=>[s.rule.clave,s.rule])).values()){const p=element('p','');p.append(element('b',name),document.createElement('br'),document.createTextNode(description+' '));if(/^https:\/\//i.test(url)){const a=element('a','Texto oficial ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a)}$('rules').append(p)}}
+for(const {referencia:name,fundamento:description,url} of new Map(c.scenes.map(s=>[s.rule.clave,s.rule])).values()){const p=element('p','');p.append(element('b',name),document.createElement('br'),document.createTextNode(description+' '));if(url)p.append(sourceLink('Texto oficial ↗',url));$('rules').append(p)}}
 catalog();
 </script></html>
